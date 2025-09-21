@@ -1,0 +1,12 @@
+# Python virtual environment
+venv/
+*.pyc
+__pycache__/
+
+# PyInstaller build files
+build/
+dist/
+*.spec
+
+# Eel generated file
+/web/eel.js

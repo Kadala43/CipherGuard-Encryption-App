@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CipherGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="/eel.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212; --surface-color: #1e1e1e; --primary-color: #007bff;
+            --primary-hover: #0056b3; --text-color: #e0e0e0; --text-muted: #888;
+            --border-color: #333; --success-color: #28a745; --error-color: #dc3545;
+            --secondary-color: #6c757d; --info-color: #ffc107;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 2rem; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 500px; background-color: var(--surface-color); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .header { text-align: center; margin-bottom: 1.5rem; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem; }
+        .tab-btn { padding: 0.8rem; border: none; background: none; color: var(--text-muted); font-size: 1rem; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 1.5rem; }
+        .label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .password-field, .text-area { width: 100%; padding: 0.8rem; background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-color); font-size: 1rem; box-sizing: border-box; }
+        .drop-zone { border: 2px dashed var(--border-color); border-radius: 8px; padding: 1.5rem; text-align: center; cursor: pointer; }
+        .file-path { font-weight: 500; word-break: break-all; margin-bottom: 1rem; }
+        .btn { padding: 0.8rem 1.2rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; }
+        .action-buttons { display: none; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+        .action-buttons.active { display: grid; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-secondary { background-color: var(--secondary-color); color: white; }
+        .btn-small { padding: 0.2rem 0.6rem; font-size: 0.8rem; width: auto; margin-left: 0.5rem; } /* Small button style */
+        .btn:disabled { background-color: #555; cursor: not-allowed; }
+        .status-message { text-align: center; padding: 0.8rem; border-radius: 8px; margin-top: 1.5rem; display: none; }
+        .status-success { background-color: rgba(40,167,69,0.2); color: var(--success-color); }
+        .status-error { background-color: rgba(220,53,69,0.2); color: var(--error-color); }
+        .status-info { background-color: rgba(255, 193, 7, 0.2); color: var(--info-color); }
+        .label-group { display: flex; justify-content: space-between; align-items: center; } /* For result label and buttons */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CipherGuard</h1>
+            <p>Secure File & Text Encryption</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="file-encrypt">File Encrypt</button>
+            <button class="tab-btn" data-tab="file-decrypt">File Decrypt</button>
+            <button class="tab-btn" data-tab="text">Text</button>
+        </div>
+
+        <div id="file-encrypt-tab" class="tab-content active">
+            <div class="form-group">
+                <label class="label">Select File to Encrypt</label>
+                <div id="drop-zone-encrypt" class="drop-zone">
+                    <p id="file-path-encrypt" class="file-path">No file selected...</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="label" for="view-password">View-Only Password (Optional)</label>
+                <input type="password" id="view-password" class="password-field" placeholder="Enter a guest password">
+            </div>
+        </div>
+
+        <div id="file-decrypt-tab" class="tab-content">
+            <div class="form-group">
+                <label class="label">Select File to Decrypt</label>
+                <div id="drop-zone-decrypt" class="drop-zone">
+                    <p id="file-path-decrypt" class="file-path">No file selected...</p>
+                </div>
+            </div>
+            <div id="secure-view-info" class="status-message" style="display: none;"></div>
+        </div>
+
+        <div id="text-tab" class="tab-content">
+             <div class="form-group">
+                <label class="label" for="text-input">Input Text</label>
+                <textarea id="text-input" class="text-area" placeholder="Type or paste text here..."></textarea>
+            </div>
+             <div class="form-group">
+                <div class="label-group">
+                    <label class="label" for="text-output">Result</label>
+                    <div>
+                        <button id="copy-text-btn" class="btn btn-secondary btn-small" disabled>Copy</button>
+                        <button id="clear-text-btn" class="btn btn-secondary btn-small" disabled>Clear</button>
+                    </div>
+                </div>
+                <textarea id="text-output" class="text-area" readonly></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="label" for="password">Enter Password</label>
+            <input type="password" id="password" class="password-field" placeholder="Enter the password">
+        </div>
+
+        <div id="actions-file-encrypt" class="action-buttons active" style="grid-template-columns: 1fr;">
+            <button id="encrypt-file-btn" class="btn btn-primary" disabled>Encrypt File</button>
+        </div>
+        <div id="actions-file-decrypt" class="action-buttons">
+            <button id="decrypt-file-btn" class="btn btn-primary" disabled>Decrypt File</button>
+            <button id="view-btn" class="btn btn-secondary" disabled>Securely View</button>
+        </div>
+        
+        <div id="actions-text" class="action-buttons">
+            <button id="encrypt-text-btn" class="btn btn-primary" disabled>Encrypt</button>
+            <button id="decrypt-text-btn" class="btn btn-primary" disabled>Decrypt</button>
+        </div>
+
+        <div id="status-message" class="status-message"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
